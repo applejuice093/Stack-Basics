@@ -1,5 +1,5 @@
 CC     ?= gcc
-CFLAGS ?= -std=c99 -Wall -Wextra -O2
+CFLAGS ?= -std=c99 -Wall -Wextra -pedantic -O2
 BUILD  := build
 
 all: $(BUILD)/stack_demo

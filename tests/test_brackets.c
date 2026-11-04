@@ -17,7 +17,7 @@ int main(void) {
     /* Nesting exactly STACK_MAX deep still fits; one more is reported as an
      * error instead of (wrongly) "not balanced". */
     char deep[2 * (STACK_MAX + 1) + 1];
-    for (int depth = STACK_MAX; depth <= STACK_MAX + 1; ++depth) {
+    for (size_t depth = STACK_MAX; depth <= STACK_MAX + 1; ++depth) {
         memset(deep, '(', depth);
         memset(deep + depth, ')', depth);
         deep[2 * depth] = '\0';
