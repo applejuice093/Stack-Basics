@@ -14,6 +14,8 @@ history, function calls, expression parsing and depth-first search.
 | `push`     | add an item on top                   | O(1) |
 | `pop`      | remove and return the top item       | O(1) |
 | `peek`     | read the top item without removing   | O(1) |
+| `get`      | read the item N places below the top | O(1) |
+| `clear`    | remove every item                    | O(1) |
 | `is_empty` / `is_full` / `size` | query state     | O(1) |
 
 ## Project structure
@@ -21,9 +23,10 @@ history, function calls, expression parsing and depth-first search.
 ```text
 ├── src/stack.h, src/stack.c        # the stack itself
 ├── src/main.c                      # interactive menu demo
-├── examples/balanced_brackets.c    # checks (), [] and {} nesting
-├── tests/                          # unit tests (make test)
-└── Makefile
+├── examples/balanced_brackets.c/.h # checks (), [] and {} nesting
+├── tests/                          # unit + script tests (make test)
+├── Makefile
+└── CMakeLists.txt                  # alternative build (MSVC, IDEs, ctest)
 ```
 
 ## Build and run
@@ -35,7 +38,24 @@ make                     # builds build/stack_demo
 ./build/stack_demo       # interactive menu: push, pop, peek, display
 make example
 ./build/balanced_brackets "{[()]}"   # -> balanced
-make test                # runs all unit tests
+make test                # unit tests + scripted demo/CLI tests
+make sanitize            # unit tests under AddressSanitizer + UBSan
+```
+
+The demo reads whole lines, so typing something that is not a number (or a
+number outside the `int` range) just asks again; press Ctrl-D (Ctrl-Z then
+Enter on Windows) or choose 5 to quit.
+
+`balanced_brackets` exits with `0` (balanced), `1` (not balanced), `2`
+(usage error) or `3` (brackets nested deeper than `STACK_MAX`, which the
+fixed-size stack cannot check).
+
+With CMake (also works with Visual Studio / MSVC):
+
+```bash
+cmake -S . -B build-cmake
+cmake --build build-cmake
+ctest --test-dir build-cmake --output-on-failure
 ```
 
 Without make:
@@ -56,10 +76,16 @@ stack_push(&s, 42);
 if (stack_pop(&s, &top) == STACK_OK) {
     /* top == 42 */
 }
+
+/* Walk the stack from top to bottom without changing it. */
+for (size_t i = 0; stack_get(&s, i, &top) == STACK_OK; ++i) {
+    printf("%d\n", top);
+}
 ```
 
 Every operation that can fail returns `STACK_OK`, `STACK_OVERFLOW` (push on a
-full stack) or `STACK_UNDERFLOW` (pop/peek on an empty stack) instead of
+full stack) or `STACK_UNDERFLOW` (pop/peek on an empty stack, or `get` past
+the bottom) instead of
 printing or exiting, so the caller decides how to react. Capacity is set by
 `STACK_MAX` in `src/stack.h` (default 100).
 

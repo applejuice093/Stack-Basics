@@ -3,6 +3,9 @@
 
 void stack_init(Stack *s) { s->top = -1; }
 
+/* Emptying is O(1): old values stay in the array but are unreachable. */
+void stack_clear(Stack *s) { s->top = -1; }
+
 bool stack_is_empty(const Stack *s) { return s->top < 0; }
 
 bool stack_is_full(const Stack *s) { return s->top >= STACK_MAX - 1; }
@@ -25,5 +28,11 @@ StackStatus stack_pop(Stack *s, int *out) {
 StackStatus stack_peek(const Stack *s, int *out) {
     if (stack_is_empty(s)) return STACK_UNDERFLOW;
     if (out) *out = s->items[s->top];
+    return STACK_OK;
+}
+
+StackStatus stack_get(const Stack *s, size_t depth, int *out) {
+    if (depth >= stack_size(s)) return STACK_UNDERFLOW;  /* out of range */
+    if (out) *out = s->items[s->top - (int)depth];
     return STACK_OK;
 }

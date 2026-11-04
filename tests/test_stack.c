@@ -27,11 +27,37 @@ int main(void) {
     assert(stack_pop(&s, NULL) == STACK_OK);  /* discard */
     assert(stack_is_empty(&s));
 
+    /* Indexed read from the top, with bounds checking. */
+    assert(stack_get(&s, 0, &v) == STACK_UNDERFLOW);
+    assert(stack_push(&s, 10) == STACK_OK);
+    assert(stack_push(&s, 20) == STACK_OK);
+    assert(stack_get(&s, 0, &v) == STACK_OK && v == 20);
+    assert(stack_get(&s, 1, &v) == STACK_OK && v == 10);
+    assert(stack_get(&s, 2, &v) == STACK_UNDERFLOW);
+    assert(stack_size(&s) == 2);  /* get must not remove */
+    assert(stack_pop(&s, NULL) == STACK_OK && stack_pop(&s, NULL) == STACK_OK);
+
     /* Fill to capacity, then overflow. */
     for (int i = 0; i < STACK_MAX; ++i) assert(stack_push(&s, i) == STACK_OK);
     assert(stack_is_full(&s));
     assert(stack_push(&s, 999) == STACK_OVERFLOW);
     assert(stack_peek(&s, &v) == STACK_OK && v == STACK_MAX - 1);
+
+    /* Clearing a full stack makes it usable again from scratch. */
+    stack_clear(&s);
+    assert(stack_is_empty(&s) && !stack_is_full(&s));
+    assert(stack_size(&s) == 0);
+    assert(stack_pop(&s, &v) == STACK_UNDERFLOW);
+    assert(stack_push(&s, 7) == STACK_OK);
+    assert(stack_peek(&s, &v) == STACK_OK && v == 7);
+
+    /* Pop everything off a full stack in LIFO order. */
+    stack_clear(&s);
+    for (int i = 0; i < STACK_MAX; ++i) assert(stack_push(&s, i) == STACK_OK);
+    for (int i = STACK_MAX - 1; i >= 0; --i) {
+        assert(stack_pop(&s, &v) == STACK_OK && v == i);
+    }
+    assert(stack_is_empty(&s));
 
     printf("All tests passed\n");
     return 0;

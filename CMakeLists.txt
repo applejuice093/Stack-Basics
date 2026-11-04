@@ -1,0 +1,51 @@
+# CMake build, an alternative to the Makefile that also works with MSVC and
+# IDEs such as Visual Studio, CLion or VS Code.
+#
+#   cmake -S . -B build-cmake
+#   cmake --build build-cmake
+#   ctest --test-dir build-cmake --output-on-failure
+cmake_minimum_required(VERSION 3.14)
+project(StackBasics LANGUAGES C)
+
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+if(MSVC)
+  add_compile_options(/W4)
+else()
+  add_compile_options(-Wall -Wextra -pedantic)
+endif()
+
+add_library(stack STATIC src/stack.c)
+target_include_directories(stack PUBLIC src)
+
+add_executable(stack_demo src/main.c)
+target_link_libraries(stack_demo PRIVATE stack)
+
+add_executable(balanced_brackets examples/balanced_brackets.c)
+target_link_libraries(balanced_brackets PRIVATE stack)
+
+enable_testing()
+
+# The tests use assert(), so make sure NDEBUG is never defined for them.
+add_executable(test_stack tests/test_stack.c)
+target_link_libraries(test_stack PRIVATE stack)
+target_compile_options(test_stack PRIVATE -UNDEBUG)
+add_test(NAME stack COMMAND test_stack)
+
+add_executable(test_brackets tests/test_brackets.c examples/balanced_brackets.c)
+target_link_libraries(test_brackets PRIVATE stack)
+target_compile_definitions(test_brackets PRIVATE NO_MAIN)
+target_compile_options(test_brackets PRIVATE -UNDEBUG)
+add_test(NAME brackets COMMAND test_brackets)
+
+find_program(SH_PROGRAM sh)
+if(SH_PROGRAM)
+  add_test(NAME demo
+           COMMAND ${SH_PROGRAM} tests/demo_test.sh $<TARGET_FILE:stack_demo>
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  add_test(NAME brackets_cli
+           COMMAND ${SH_PROGRAM} tests/brackets_cli_test.sh
+                   $<TARGET_FILE:balanced_brackets>
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+endif()

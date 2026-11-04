@@ -1,5 +1,5 @@
 CC     ?= gcc
-CFLAGS ?= -std=c99 -Wall -Wextra -O2
+CFLAGS ?= -std=c99 -Wall -Wextra -pedantic -O2
 BUILD  := build
 
 all: $(BUILD)/stack_demo
@@ -12,15 +12,27 @@ $(BUILD)/test_stack: src/stack.c tests/test_stack.c src/stack.h | $(BUILD)
 
 example: $(BUILD)/balanced_brackets
 
-$(BUILD)/balanced_brackets: src/stack.c examples/balanced_brackets.c src/stack.h | $(BUILD)
+$(BUILD)/balanced_brackets: src/stack.c examples/balanced_brackets.c src/stack.h examples/balanced_brackets.h | $(BUILD)
 	$(CC) $(CFLAGS) src/stack.c examples/balanced_brackets.c -o $@
 
-$(BUILD)/test_brackets: src/stack.c examples/balanced_brackets.c tests/test_brackets.c | $(BUILD)
+$(BUILD)/test_brackets: src/stack.c examples/balanced_brackets.c tests/test_brackets.c src/stack.h examples/balanced_brackets.h | $(BUILD)
 	$(CC) $(CFLAGS) -UNDEBUG -DNO_MAIN src/stack.c examples/balanced_brackets.c tests/test_brackets.c -o $@
 
-test: $(BUILD)/test_stack $(BUILD)/test_brackets
+test: $(BUILD)/test_stack $(BUILD)/test_brackets $(BUILD)/stack_demo $(BUILD)/balanced_brackets
 	./$(BUILD)/test_stack
 	./$(BUILD)/test_brackets
+	sh tests/demo_test.sh ./$(BUILD)/stack_demo
+	sh tests/brackets_cli_test.sh ./$(BUILD)/balanced_brackets
+
+# Run the unit tests under AddressSanitizer and UBSan (GCC or Clang) to
+# catch out-of-bounds array access and other undefined behaviour.
+SANFLAGS := -std=c99 -Wall -Wextra -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer
+
+sanitize: | $(BUILD)
+	$(CC) $(SANFLAGS) -UNDEBUG src/stack.c tests/test_stack.c -o $(BUILD)/test_stack_san
+	$(CC) $(SANFLAGS) -UNDEBUG -DNO_MAIN src/stack.c examples/balanced_brackets.c tests/test_brackets.c -o $(BUILD)/test_brackets_san
+	./$(BUILD)/test_stack_san
+	./$(BUILD)/test_brackets_san
 
 $(BUILD):
 	mkdir -p $(BUILD)
@@ -28,4 +40,4 @@ $(BUILD):
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all test clean example
+.PHONY: all test clean example sanitize
