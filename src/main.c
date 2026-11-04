@@ -39,7 +39,10 @@ static ReadResult read_int(int *out) {
 static void print_stack(const Stack *s) {
     if (stack_is_empty(s)) { printf("Stack is empty\n"); return; }
     printf("Stack (top -> bottom):");
-    for (int i = s->top; i >= 0; --i) printf(" %d", s->items[i]);
+    int v;
+    for (size_t depth = 0; stack_get(s, depth, &v) == STACK_OK; ++depth) {
+        printf(" %d", v);
+    }
     printf("\n");
 }
 
