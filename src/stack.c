@@ -27,3 +27,9 @@ StackStatus stack_peek(const Stack *s, int *out) {
     if (out) *out = s->items[s->top];
     return STACK_OK;
 }
+
+StackStatus stack_get(const Stack *s, size_t depth, int *out) {
+    if (depth >= stack_size(s)) return STACK_UNDERFLOW;  /* out of range */
+    if (out) *out = s->items[s->top - (int)depth];
+    return STACK_OK;
+}

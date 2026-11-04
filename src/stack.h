@@ -30,4 +30,9 @@ StackStatus stack_push(Stack *s, int value);
 StackStatus stack_pop(Stack *s, int *out);
 StackStatus stack_peek(const Stack *s, int *out);
 
+/* Read the element `depth` places below the top without removing it
+ * (depth 0 is the top). Returns STACK_UNDERFLOW if depth >= stack_size(s),
+ * so callers can walk the stack without touching its internals. */
+StackStatus stack_get(const Stack *s, size_t depth, int *out);
+
 #endif

@@ -27,6 +27,16 @@ int main(void) {
     assert(stack_pop(&s, NULL) == STACK_OK);  /* discard */
     assert(stack_is_empty(&s));
 
+    /* Indexed read from the top, with bounds checking. */
+    assert(stack_get(&s, 0, &v) == STACK_UNDERFLOW);
+    assert(stack_push(&s, 10) == STACK_OK);
+    assert(stack_push(&s, 20) == STACK_OK);
+    assert(stack_get(&s, 0, &v) == STACK_OK && v == 20);
+    assert(stack_get(&s, 1, &v) == STACK_OK && v == 10);
+    assert(stack_get(&s, 2, &v) == STACK_UNDERFLOW);
+    assert(stack_size(&s) == 2);  /* get must not remove */
+    assert(stack_pop(&s, NULL) == STACK_OK && stack_pop(&s, NULL) == STACK_OK);
+
     /* Fill to capacity, then overflow. */
     for (int i = 0; i < STACK_MAX; ++i) assert(stack_push(&s, i) == STACK_OK);
     assert(stack_is_full(&s));
