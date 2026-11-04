@@ -1,7 +1,40 @@
 /* main.c - Interactive menu to try out the stack. */
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "stack.h"
+
+typedef enum { READ_OK, READ_INVALID, READ_EOF } ReadResult;
+
+/* Read one line from stdin and parse it as an int.
+ *
+ * Unlike scanf("%d"), this never leaves junk in the input buffer, reports
+ * text such as "abc" or "12x" as invalid instead of failing, and rejects
+ * numbers outside the int range (scanf has undefined behaviour there). */
+static ReadResult read_int(int *out) {
+    char line[64];
+    if (!fgets(line, sizeof line, stdin)) return READ_EOF;
+
+    if (!strchr(line, '\n') && !feof(stdin)) {
+        /* Line too long for the buffer: discard the rest of it. */
+        int c;
+        while ((c = getchar()) != '\n' && c != EOF) {}
+        return READ_INVALID;
+    }
+
+    char *end;
+    errno = 0;
+    long v = strtol(line, &end, 10);
+    if (end == line) return READ_INVALID;              /* no digits */
+    while (*end == ' ' || *end == '\t' || *end == '\r' || *end == '\n') ++end;
+    if (*end != '\0') return READ_INVALID;             /* trailing junk */
+    if (errno == ERANGE || v < INT_MIN || v > INT_MAX) return READ_INVALID;
+    *out = (int)v;
+    return READ_OK;
+}
 
 static void print_stack(const Stack *s) {
     if (stack_is_empty(s)) { printf("Stack is empty\n"); return; }
@@ -17,12 +50,23 @@ int main(void) {
 
     for (;;) {
         printf("\n1. Push  2. Pop  3. Peek  4. Display  5. Exit\nChoice: ");
-        if (scanf("%d", &choice) != 1) break;  /* EOF or non-number */
+        ReadResult r = read_int(&choice);
+        if (r == READ_EOF) break;
+        if (r == READ_INVALID) {
+            printf("Please enter a number from 1 to 5\n");
+            continue;
+        }
 
         switch (choice) {
         case 1:
-            printf("Value: ");
-            if (scanf("%d", &value) != 1) return 0;
+            for (;;) {
+                printf("Value: ");
+                r = read_int(&value);
+                if (r != READ_INVALID) break;
+                printf("Please enter a whole number between %d and %d\n",
+                       INT_MIN, INT_MAX);
+            }
+            if (r == READ_EOF) { printf("\n"); return 0; }
             if (stack_push(&s, value) == STACK_OVERFLOW) printf("Stack overflow\n");
             break;
         case 2:
@@ -42,5 +86,6 @@ int main(void) {
             printf("Invalid choice\n");
         }
     }
+    printf("\n");
     return 0;
 }
