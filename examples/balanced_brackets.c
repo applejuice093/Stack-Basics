@@ -6,6 +6,7 @@
 #include <stdio.h>
 
 #include "../src/stack.h"
+#include "balanced_brackets.h"
 
 static int matches(int open, int close) {
     return (open == '(' && close == ')') || (open == '[' && close == ']') ||

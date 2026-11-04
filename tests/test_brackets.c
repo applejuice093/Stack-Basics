@@ -2,7 +2,7 @@
 #include <assert.h>
 #include <stdio.h>
 
-int is_balanced(const char *text);
+#include "../examples/balanced_brackets.h"
 
 int main(void) {
     assert(is_balanced(""));

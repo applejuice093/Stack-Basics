@@ -12,10 +12,10 @@ $(BUILD)/test_stack: src/stack.c tests/test_stack.c src/stack.h | $(BUILD)
 
 example: $(BUILD)/balanced_brackets
 
-$(BUILD)/balanced_brackets: src/stack.c examples/balanced_brackets.c src/stack.h | $(BUILD)
+$(BUILD)/balanced_brackets: src/stack.c examples/balanced_brackets.c src/stack.h examples/balanced_brackets.h | $(BUILD)
 	$(CC) $(CFLAGS) src/stack.c examples/balanced_brackets.c -o $@
 
-$(BUILD)/test_brackets: src/stack.c examples/balanced_brackets.c tests/test_brackets.c | $(BUILD)
+$(BUILD)/test_brackets: src/stack.c examples/balanced_brackets.c tests/test_brackets.c src/stack.h examples/balanced_brackets.h | $(BUILD)
 	$(CC) $(CFLAGS) -UNDEBUG -DNO_MAIN src/stack.c examples/balanced_brackets.c tests/test_brackets.c -o $@
 
 test: $(BUILD)/test_stack $(BUILD)/test_brackets
