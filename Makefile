@@ -24,10 +24,20 @@ test: $(BUILD)/test_stack $(BUILD)/test_brackets $(BUILD)/stack_demo $(BUILD)/ba
 	sh tests/demo_test.sh ./$(BUILD)/stack_demo
 	sh tests/brackets_cli_test.sh ./$(BUILD)/balanced_brackets
 
+# Run the unit tests under AddressSanitizer and UBSan (GCC or Clang) to
+# catch out-of-bounds array access and other undefined behaviour.
+SANFLAGS := -std=c99 -Wall -Wextra -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer
+
+sanitize: | $(BUILD)
+	$(CC) $(SANFLAGS) -UNDEBUG src/stack.c tests/test_stack.c -o $(BUILD)/test_stack_san
+	$(CC) $(SANFLAGS) -UNDEBUG -DNO_MAIN src/stack.c examples/balanced_brackets.c tests/test_brackets.c -o $(BUILD)/test_brackets_san
+	./$(BUILD)/test_stack_san
+	./$(BUILD)/test_brackets_san
+
 $(BUILD):
 	mkdir -p $(BUILD)
 
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all test clean example
+.PHONY: all test clean example sanitize
