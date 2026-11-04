@@ -18,9 +18,10 @@ $(BUILD)/balanced_brackets: src/stack.c examples/balanced_brackets.c src/stack.h
 $(BUILD)/test_brackets: src/stack.c examples/balanced_brackets.c tests/test_brackets.c src/stack.h examples/balanced_brackets.h | $(BUILD)
 	$(CC) $(CFLAGS) -UNDEBUG -DNO_MAIN src/stack.c examples/balanced_brackets.c tests/test_brackets.c -o $@
 
-test: $(BUILD)/test_stack $(BUILD)/test_brackets
+test: $(BUILD)/test_stack $(BUILD)/test_brackets $(BUILD)/stack_demo
 	./$(BUILD)/test_stack
 	./$(BUILD)/test_brackets
+	sh tests/demo_test.sh ./$(BUILD)/stack_demo
 
 $(BUILD):
 	mkdir -p $(BUILD)
