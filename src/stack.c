@@ -3,6 +3,9 @@
 
 void stack_init(Stack *s) { s->top = -1; }
 
+/* Emptying is O(1): old values stay in the array but are unreachable. */
+void stack_clear(Stack *s) { s->top = -1; }
+
 bool stack_is_empty(const Stack *s) { return s->top < 0; }
 
 bool stack_is_full(const Stack *s) { return s->top >= STACK_MAX - 1; }

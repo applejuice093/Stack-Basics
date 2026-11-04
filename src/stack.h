@@ -23,6 +23,7 @@ typedef enum {
 } StackStatus;
 
 void        stack_init(Stack *s);
+void        stack_clear(Stack *s);  /* remove every element */
 bool        stack_is_empty(const Stack *s);
 bool        stack_is_full(const Stack *s);
 size_t      stack_size(const Stack *s);
