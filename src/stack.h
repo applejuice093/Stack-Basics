@@ -36,4 +36,8 @@ StackStatus stack_peek(const Stack *s, int *out);
  * so callers can walk the stack without touching its internals. */
 StackStatus stack_get(const Stack *s, size_t depth, int *out);
 
+/* Human-readable description of a status code, e.g. for error messages.
+ * Never returns NULL; unknown values give "unknown stack status". */
+const char *stack_status_str(StackStatus status);
+
 #endif
