@@ -22,6 +22,10 @@ typedef enum {
     STACK_UNDERFLOW    /* pop/peek on an empty stack */
 } StackStatus;
 
+/* Every function takes a pointer to a Stack that must not be NULL; call
+ * stack_init() once before any other operation. Functions that return a
+ * value through `out` accept out == NULL to just discard the value, and
+ * leave *out untouched when they fail. */
 void        stack_init(Stack *s);
 void        stack_clear(Stack *s);  /* remove every element */
 bool        stack_is_empty(const Stack *s);
