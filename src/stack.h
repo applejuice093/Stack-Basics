@@ -22,6 +22,10 @@ typedef enum {
     STACK_UNDERFLOW    /* pop/peek on an empty stack */
 } StackStatus;
 
+/* Every function takes a pointer to a Stack that must not be NULL; call
+ * stack_init() once before any other operation. Functions that return a
+ * value through `out` accept out == NULL to just discard the value, and
+ * leave *out untouched when they fail. */
 void        stack_init(Stack *s);
 void        stack_clear(Stack *s);  /* remove every element */
 bool        stack_is_empty(const Stack *s);
@@ -35,5 +39,9 @@ StackStatus stack_peek(const Stack *s, int *out);
  * (depth 0 is the top). Returns STACK_UNDERFLOW if depth >= stack_size(s),
  * so callers can walk the stack without touching its internals. */
 StackStatus stack_get(const Stack *s, size_t depth, int *out);
+
+/* Human-readable description of a status code, e.g. for error messages.
+ * Never returns NULL; unknown values give "unknown stack status". */
+const char *stack_status_str(StackStatus status);
 
 #endif

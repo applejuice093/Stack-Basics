@@ -17,15 +17,20 @@ check() {
     fi
 }
 
-check "push then display" '1\n5\n1\n6\n4\n5\n' "Stack (top -> bottom): 6 5"
-check "pop returns last pushed" '1\n5\n1\n6\n2\n5\n' "Popped 6"
-check "peek on empty stack" '3\n5\n' "Stack is empty"
-check "underflow is reported" '2\n5\n' "Stack underflow"
-check "bad menu choice re-prompts" 'abc\n4\n5\n' "Please enter a number from 1 to 5"
-check "out-of-range choice" '9\n5\n' "Invalid choice"
-check "huge value is rejected" '1\n99999999999\n3\n4\n5\n' "Stack (top -> bottom): 3"
-check "negative value accepted" '1\n-42\n3\n5\n' "Top: -42"
-check "EOF exits cleanly" '1\n5\n' "Choice:"
+check "push then display" '1\n5\n1\n6\n4\n7\n' "Stack (top -> bottom): 6 5"
+check "pop returns last pushed" '1\n5\n1\n6\n2\n7\n' "Popped 6"
+check "peek on empty stack" '3\n7\n' "Stack is empty"
+check "underflow is reported" '2\n7\n' "Stack underflow"
+check "bad menu choice re-prompts" 'abc\n4\n7\n' "Please enter a number from 1 to 7"
+check "out-of-range choice" '9\n7\n' "Invalid choice"
+check "huge value is rejected" '1\n99999999999\n3\n4\n7\n' "Stack (top -> bottom): 3"
+check "negative value accepted" '1\n-42\n3\n7\n' "Top: -42"
+# STACK_MAX pushes fill the stack; the next one must report the overflow.
+fill=$(awk 'BEGIN { for (i = 0; i <= 100; i++) printf "1\\n%d\\n", i }')
+check "overflow names the capacity" "${fill}7\n" "Stack overflow: cannot push 100, the stack already holds 100 values"
+check "size reports count and capacity" '1\n5\n1\n6\n5\n7\n' "Size: 2 of 100"
+check "clear empties the stack" '1\n5\n6\n4\n7\n' "Stack is empty"
+check "EOF exits cleanly" '1\n7\n' "Choice:"
 check "EOF at value prompt" '1\n' "Value:"
 
 [ "$fail" -eq 0 ] && echo "Demo tests passed"

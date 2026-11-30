@@ -36,3 +36,12 @@ StackStatus stack_get(const Stack *s, size_t depth, int *out) {
     if (out) *out = s->items[s->top - (int)depth];
     return STACK_OK;
 }
+
+const char *stack_status_str(StackStatus status) {
+    switch (status) {
+    case STACK_OK:        return "ok";
+    case STACK_OVERFLOW:  return "stack overflow (stack is full)";
+    case STACK_UNDERFLOW: return "stack underflow (stack is empty)";
+    }
+    return "unknown stack status";
+}

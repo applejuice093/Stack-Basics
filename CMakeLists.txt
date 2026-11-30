@@ -25,6 +25,9 @@ target_link_libraries(stack_demo PRIVATE stack)
 add_executable(balanced_brackets examples/balanced_brackets.c)
 target_link_libraries(balanced_brackets PRIVATE stack)
 
+add_executable(postfix_eval examples/postfix_eval.c)
+target_link_libraries(postfix_eval PRIVATE stack)
+
 enable_testing()
 
 # The tests use assert(), so make sure NDEBUG is never defined for them.
@@ -39,6 +42,12 @@ target_compile_definitions(test_brackets PRIVATE NO_MAIN)
 target_compile_options(test_brackets PRIVATE -UNDEBUG)
 add_test(NAME brackets COMMAND test_brackets)
 
+add_executable(test_postfix tests/test_postfix.c examples/postfix_eval.c)
+target_link_libraries(test_postfix PRIVATE stack)
+target_compile_definitions(test_postfix PRIVATE NO_MAIN)
+target_compile_options(test_postfix PRIVATE -UNDEBUG)
+add_test(NAME postfix COMMAND test_postfix)
+
 find_program(SH_PROGRAM sh)
 if(SH_PROGRAM)
   add_test(NAME demo
@@ -47,5 +56,9 @@ if(SH_PROGRAM)
   add_test(NAME brackets_cli
            COMMAND ${SH_PROGRAM} tests/brackets_cli_test.sh
                    $<TARGET_FILE:balanced_brackets>
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  add_test(NAME postfix_cli
+           COMMAND ${SH_PROGRAM} tests/postfix_cli_test.sh
+                   $<TARGET_FILE:postfix_eval>
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endif()

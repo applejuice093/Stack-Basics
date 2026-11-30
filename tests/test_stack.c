@@ -1,6 +1,7 @@
 /* test_stack.c - Unit tests for the array stack. Run with: make test */
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "../src/stack.h"
 
@@ -58,6 +59,12 @@ int main(void) {
         assert(stack_pop(&s, &v) == STACK_OK && v == i);
     }
     assert(stack_is_empty(&s));
+
+    /* Status codes have readable descriptions, including unknown values. */
+    assert(strcmp(stack_status_str(STACK_OK), "ok") == 0);
+    assert(strstr(stack_status_str(STACK_OVERFLOW), "overflow") != NULL);
+    assert(strstr(stack_status_str(STACK_UNDERFLOW), "underflow") != NULL);
+    assert(strcmp(stack_status_str((StackStatus)42), "unknown stack status") == 0);
 
     printf("All tests passed\n");
     return 0;

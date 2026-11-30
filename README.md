@@ -1,7 +1,8 @@
 # Stack-Basics
 
 A small, well-tested stack (LIFO) of integers implemented in C on top of a
-fixed-size array, plus an interactive demo and a practical example.
+fixed-size array, plus an interactive demo and two practical examples
+(bracket matching and postfix expression evaluation).
 
 ## What is a stack?
 
@@ -24,6 +25,7 @@ history, function calls, expression parsing and depth-first search.
 ├── src/stack.h, src/stack.c        # the stack itself
 ├── src/main.c                      # interactive menu demo
 ├── examples/balanced_brackets.c/.h # checks (), [] and {} nesting
+├── examples/postfix_eval.c/.h      # evaluates postfix (RPN) expressions
 ├── tests/                          # unit + script tests (make test)
 ├── Makefile
 └── CMakeLists.txt                  # alternative build (MSVC, IDEs, ctest)
@@ -35,20 +37,29 @@ Requires a C99 compiler (gcc or clang) and `make`.
 
 ```bash
 make                     # builds build/stack_demo
-./build/stack_demo       # interactive menu: push, pop, peek, display
+./build/stack_demo       # interactive menu: push, pop, peek, display, size, clear
 make example
 ./build/balanced_brackets "{[()]}"   # -> balanced
+./build/postfix_eval "3 4 + 2 *"     # -> 14
 make test                # unit tests + scripted demo/CLI tests
 make sanitize            # unit tests under AddressSanitizer + UBSan
 ```
 
 The demo reads whole lines, so typing something that is not a number (or a
 number outside the `int` range) just asks again; press Ctrl-D (Ctrl-Z then
-Enter on Windows) or choose 5 to quit.
+Enter on Windows) or choose 7 to quit.
 
 `balanced_brackets` exits with `0` (balanced), `1` (not balanced), `2`
 (usage error) or `3` (brackets nested deeper than `STACK_MAX`, which the
 fixed-size stack cannot check).
+
+`postfix_eval` evaluates a postfix (Reverse Polish) expression, where each
+operator comes after its two operands: `3 4 + 2 *` means `(3 + 4) * 2`.
+Numbers are pushed; an operator pops the right operand, then the left one,
+and pushes the result. It supports `+ - * / %` on `int`s and exits with `0`
+(result printed), `1` (syntax error, division by zero, integer overflow or
+more than `STACK_MAX` pending operands; the reason goes to stderr) or `2`
+(usage error).
 
 With CMake (also works with Visual Studio / MSVC):
 
@@ -85,8 +96,14 @@ for (size_t i = 0; stack_get(&s, i, &top) == STACK_OK; ++i) {
 
 Every operation that can fail returns `STACK_OK`, `STACK_OVERFLOW` (push on a
 full stack) or `STACK_UNDERFLOW` (pop/peek on an empty stack, or `get` past
-the bottom) instead of
-printing or exiting, so the caller decides how to react. Capacity is set by
+the bottom) instead of printing or exiting, so the caller decides how to
+react. `stack_status_str(status)` turns a status into a readable message:
+
+```c
+StackStatus st = stack_push(&s, 7);
+if (st != STACK_OK) fprintf(stderr, "push failed: %s\n", stack_status_str(st));
+```
+ Capacity is set by
 `STACK_MAX` in `src/stack.h` (default 100).
 
 ## License

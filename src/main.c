@@ -52,11 +52,11 @@ int main(void) {
     int choice, value;
 
     for (;;) {
-        printf("\n1. Push  2. Pop  3. Peek  4. Display  5. Exit\nChoice: ");
+        printf("\n1. Push  2. Pop  3. Peek  4. Display  5. Size  6. Clear  7. Exit\nChoice: ");
         ReadResult r = read_int(&choice);
         if (r == READ_EOF) break;
         if (r == READ_INVALID) {
-            printf("Please enter a number from 1 to 5\n");
+            printf("Please enter a number from 1 to 7\n");
             continue;
         }
 
@@ -70,7 +70,9 @@ int main(void) {
                        INT_MIN, INT_MAX);
             }
             if (r == READ_EOF) { printf("\n"); return 0; }
-            if (stack_push(&s, value) == STACK_OVERFLOW) printf("Stack overflow\n");
+            if (stack_push(&s, value) == STACK_OVERFLOW)
+                printf("Stack overflow: cannot push %d, the stack already holds %d values\n",
+                       value, STACK_MAX);
             break;
         case 2:
             if (stack_pop(&s, &value) == STACK_UNDERFLOW) printf("Stack underflow\n");
@@ -84,6 +86,13 @@ int main(void) {
             print_stack(&s);
             break;
         case 5:
+            printf("Size: %zu of %d\n", stack_size(&s), STACK_MAX);
+            break;
+        case 6:
+            stack_clear(&s);
+            printf("Stack cleared\n");
+            break;
+        case 7:
             return 0;
         default:
             printf("Invalid choice\n");
