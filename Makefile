@@ -21,9 +21,13 @@ $(BUILD)/postfix_eval: src/stack.c examples/postfix_eval.c src/stack.h examples/
 $(BUILD)/test_brackets: src/stack.c examples/balanced_brackets.c tests/test_brackets.c src/stack.h examples/balanced_brackets.h | $(BUILD)
 	$(CC) $(CFLAGS) -UNDEBUG -DNO_MAIN src/stack.c examples/balanced_brackets.c tests/test_brackets.c -o $@
 
-test: $(BUILD)/test_stack $(BUILD)/test_brackets $(BUILD)/stack_demo $(BUILD)/balanced_brackets
+$(BUILD)/test_postfix: src/stack.c examples/postfix_eval.c tests/test_postfix.c src/stack.h examples/postfix_eval.h | $(BUILD)
+	$(CC) $(CFLAGS) -UNDEBUG -DNO_MAIN src/stack.c examples/postfix_eval.c tests/test_postfix.c -o $@
+
+test: $(BUILD)/test_stack $(BUILD)/test_brackets $(BUILD)/test_postfix $(BUILD)/stack_demo $(BUILD)/balanced_brackets
 	./$(BUILD)/test_stack
 	./$(BUILD)/test_brackets
+	./$(BUILD)/test_postfix
 	sh tests/demo_test.sh ./$(BUILD)/stack_demo
 	sh tests/brackets_cli_test.sh ./$(BUILD)/balanced_brackets
 
@@ -34,8 +38,10 @@ SANFLAGS := -std=c99 -Wall -Wextra -g -O1 -fsanitize=address,undefined -fno-omit
 sanitize: | $(BUILD)
 	$(CC) $(SANFLAGS) -UNDEBUG src/stack.c tests/test_stack.c -o $(BUILD)/test_stack_san
 	$(CC) $(SANFLAGS) -UNDEBUG -DNO_MAIN src/stack.c examples/balanced_brackets.c tests/test_brackets.c -o $(BUILD)/test_brackets_san
+	$(CC) $(SANFLAGS) -UNDEBUG -DNO_MAIN src/stack.c examples/postfix_eval.c tests/test_postfix.c -o $(BUILD)/test_postfix_san
 	./$(BUILD)/test_stack_san
 	./$(BUILD)/test_brackets_san
+	./$(BUILD)/test_postfix_san
 
 $(BUILD):
 	mkdir -p $(BUILD)
