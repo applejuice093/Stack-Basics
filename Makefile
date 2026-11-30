@@ -24,12 +24,13 @@ $(BUILD)/test_brackets: src/stack.c examples/balanced_brackets.c tests/test_brac
 $(BUILD)/test_postfix: src/stack.c examples/postfix_eval.c tests/test_postfix.c src/stack.h examples/postfix_eval.h | $(BUILD)
 	$(CC) $(CFLAGS) -UNDEBUG -DNO_MAIN src/stack.c examples/postfix_eval.c tests/test_postfix.c -o $@
 
-test: $(BUILD)/test_stack $(BUILD)/test_brackets $(BUILD)/test_postfix $(BUILD)/stack_demo $(BUILD)/balanced_brackets
+test: $(BUILD)/test_stack $(BUILD)/test_brackets $(BUILD)/test_postfix $(BUILD)/stack_demo $(BUILD)/balanced_brackets $(BUILD)/postfix_eval
 	./$(BUILD)/test_stack
 	./$(BUILD)/test_brackets
 	./$(BUILD)/test_postfix
 	sh tests/demo_test.sh ./$(BUILD)/stack_demo
 	sh tests/brackets_cli_test.sh ./$(BUILD)/balanced_brackets
+	sh tests/postfix_cli_test.sh ./$(BUILD)/postfix_eval
 
 # Run the unit tests under AddressSanitizer and UBSan (GCC or Clang) to
 # catch out-of-bounds array access and other undefined behaviour.
