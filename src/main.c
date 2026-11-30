@@ -70,7 +70,9 @@ int main(void) {
                        INT_MIN, INT_MAX);
             }
             if (r == READ_EOF) { printf("\n"); return 0; }
-            if (stack_push(&s, value) == STACK_OVERFLOW) printf("Stack overflow\n");
+            if (stack_push(&s, value) == STACK_OVERFLOW)
+                printf("Stack overflow: cannot push %d, the stack already holds %d values\n",
+                       value, STACK_MAX);
             break;
         case 2:
             if (stack_pop(&s, &value) == STACK_UNDERFLOW) printf("Stack underflow\n");
