@@ -107,7 +107,11 @@ if (st != STACK_OK) fprintf(stderr, "push failed: %s\n", stack_status_str(st));
 ## Capacity
 
 Every `Stack` holds at most `STACK_MAX` ints (default 100), set in
-`src/stack.h`.
+`src/stack.h`. Override it at compile time without editing the header:
+
+```bash
+make clean && make test CFLAGS="-std=c99 -Wall -O2 -DSTACK_MAX=1000"
+```
 
 ## License
 
