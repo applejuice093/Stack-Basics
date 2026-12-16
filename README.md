@@ -1,8 +1,9 @@
 # Stack-Basics
 
 A small, well-tested stack (LIFO) of integers implemented in C on top of a
-fixed-size array, plus an interactive demo and two practical examples
-(bracket matching and postfix expression evaluation).
+fixed-size array, plus an interactive demo and three practical examples
+(bracket matching, infix-to-postfix conversion and postfix expression
+evaluation).
 
 ## What is a stack?
 
@@ -26,6 +27,7 @@ history, function calls, expression parsing and depth-first search.
 ├── src/main.c                      # interactive menu demo
 ├── examples/balanced_brackets.c/.h # checks (), [] and {} nesting
 ├── examples/postfix_eval.c/.h      # evaluates postfix (RPN) expressions
+├── examples/infix_to_postfix.c/.h  # converts "(3 + 4) * 2" to "3 4 + 2 *"
 ├── tests/                          # unit + script tests (make test)
 ├── Makefile
 └── CMakeLists.txt                  # alternative build (MSVC, IDEs, ctest)
@@ -41,6 +43,8 @@ make                     # builds build/stack_demo
 make example
 ./build/balanced_brackets "{[()]}"   # -> balanced
 ./build/postfix_eval "3 4 + 2 *"     # -> 14
+./build/infix_to_postfix "(3 + 4) * 2"   # -> 3 4 + 2 *
+./build/postfix_eval "$(./build/infix_to_postfix '(3 + 4) * 2')"   # -> 14
 make test                # unit tests + scripted demo/CLI tests
 make sanitize            # unit tests under AddressSanitizer + UBSan
 ```
@@ -60,6 +64,17 @@ and pushes the result. It supports `+ - * / %` on `int`s and exits with `0`
 (result printed), `1` (syntax error, division by zero, integer overflow or
 more than `STACK_MAX` pending operands; the reason goes to stderr) or `2`
 (usage error).
+
+`infix_to_postfix` turns everyday arithmetic into postfix with Dijkstra's
+**shunting-yard** algorithm, a third classic stack use case. Numbers go
+straight to the output; operators wait on the stack until an operator of
+lower precedence (or a closing parenthesis) pushes them out, so
+`3 + 4 * 2` becomes `3 4 2 * +`. It supports integers, a minus sign written
+directly before a number (`-5`, `3 * -2`), `+ - * / %` (`* / %` bind tighter,
+all left-associative) and parentheses. It exits with `0` (postfix printed),
+`1` (syntax error such as `1 +` or `(1 + 2`, or nesting deeper than
+`STACK_MAX`) or `2` (usage error). Its output is valid input for
+`postfix_eval`, so the two together form a tiny calculator.
 
 With CMake (also works with Visual Studio / MSVC):
 
@@ -103,8 +118,15 @@ react. `stack_status_str(status)` turns a status into a readable message:
 StackStatus st = stack_push(&s, 7);
 if (st != STACK_OK) fprintf(stderr, "push failed: %s\n", stack_status_str(st));
 ```
- Capacity is set by
-`STACK_MAX` in `src/stack.h` (default 100).
+
+## Capacity
+
+Every `Stack` holds at most `STACK_MAX` ints (default 100), set in
+`src/stack.h`. Override it at compile time without editing the header:
+
+```bash
+make clean && make test CFLAGS="-std=c99 -Wall -O2 -DSTACK_MAX=1000"
+```
 
 ## License
 

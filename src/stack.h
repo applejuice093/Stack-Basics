@@ -9,7 +9,15 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#define STACK_MAX 100  /* capacity of every stack */
+/* Capacity of every stack. Override at compile time if you need a bigger
+ * or smaller stack, e.g. `make CFLAGS="-std=c99 -O2 -DSTACK_MAX=1000"`. */
+#ifndef STACK_MAX
+#define STACK_MAX 100
+#endif
+
+#if STACK_MAX < 1
+#error "STACK_MAX must be at least 1"
+#endif
 
 typedef struct {
     int items[STACK_MAX];

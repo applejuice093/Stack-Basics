@@ -25,10 +25,17 @@ check "bad menu choice re-prompts" 'abc\n4\n7\n' "Please enter a number from 1 t
 check "out-of-range choice" '9\n7\n' "Invalid choice"
 check "huge value is rejected" '1\n99999999999\n3\n4\n7\n' "Stack (top -> bottom): 3"
 check "negative value accepted" '1\n-42\n3\n7\n' "Top: -42"
+# Ask the demo for its capacity so the tests also pass when the program
+# was built with a custom -DSTACK_MAX.
+cap=$(printf '5\n7\n' | "$BIN" 2>/dev/null | sed -n 's/.*Size: 0 of \([0-9][0-9]*\).*/\1/p')
+if [ -z "$cap" ]; then
+    echo "FAIL: could not read the stack capacity from the demo"
+    exit 1
+fi
 # STACK_MAX pushes fill the stack; the next one must report the overflow.
-fill=$(awk 'BEGIN { for (i = 0; i <= 100; i++) printf "1\\n%d\\n", i }')
-check "overflow names the capacity" "${fill}7\n" "Stack overflow: cannot push 100, the stack already holds 100 values"
-check "size reports count and capacity" '1\n5\n1\n6\n5\n7\n' "Size: 2 of 100"
+fill=$(awk -v cap="$cap" 'BEGIN { for (i = 0; i <= cap; i++) printf "1\\n%d\\n", i }')
+check "overflow names the capacity" "${fill}7\n" "Stack overflow: cannot push $cap, the stack already holds $cap values"
+check "size reports count and capacity" '1\n5\n1\n6\n5\n7\n' "Size: 2 of $cap"
 check "clear empties the stack" '1\n5\n6\n4\n7\n' "Stack is empty"
 check "EOF exits cleanly" '1\n7\n' "Choice:"
 check "EOF at value prompt" '1\n' "Value:"
