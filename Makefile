@@ -40,6 +40,7 @@ test: $(BUILD)/test_stack $(BUILD)/test_brackets $(BUILD)/test_postfix $(BUILD)/
 	sh tests/demo_test.sh ./$(BUILD)/stack_demo
 	sh tests/brackets_cli_test.sh ./$(BUILD)/balanced_brackets
 	sh tests/postfix_cli_test.sh ./$(BUILD)/postfix_eval
+	sh tests/infix_cli_test.sh ./$(BUILD)/infix_to_postfix ./$(BUILD)/postfix_eval
 
 # Run the unit tests under AddressSanitizer and UBSan (GCC or Clang) to
 # catch out-of-bounds array access and other undefined behaviour.
