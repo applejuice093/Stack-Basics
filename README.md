@@ -103,8 +103,11 @@ react. `stack_status_str(status)` turns a status into a readable message:
 StackStatus st = stack_push(&s, 7);
 if (st != STACK_OK) fprintf(stderr, "push failed: %s\n", stack_status_str(st));
 ```
- Capacity is set by
-`STACK_MAX` in `src/stack.h` (default 100).
+
+## Capacity
+
+Every `Stack` holds at most `STACK_MAX` ints (default 100), set in
+`src/stack.h`.
 
 ## License
 
