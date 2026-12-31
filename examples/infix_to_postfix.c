@@ -48,7 +48,7 @@ static InfixStatus emit_op(char *out, size_t out_size, size_t *len, int op) {
     return emit(out, out_size, len, &c, 1);
 }
 
-InfixStatus infix_to_postfix(const char *infix, char *out, size_t out_size) {
+static InfixStatus convert(const char *infix, char *out, size_t out_size) {
     if (!infix || !out || out_size == 0) return INFIX_SYNTAX_ERROR;
 
     Stack ops;
@@ -108,6 +108,12 @@ InfixStatus infix_to_postfix(const char *infix, char *out, size_t out_size) {
         if ((st = emit_op(out, out_size, &len, top)) != INFIX_OK) return st;
     }
     return INFIX_OK;
+}
+
+InfixStatus infix_to_postfix(const char *infix, char *out, size_t out_size) {
+    InfixStatus st = convert(infix, out, out_size);
+    if (st != INFIX_OK && out && out_size > 0) out[0] = 0;
+    return st;
 }
 
 const char *infix_status_str(InfixStatus status) {

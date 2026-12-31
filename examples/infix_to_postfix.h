@@ -21,7 +21,7 @@ typedef enum {
  * + -, all left-associative) and parentheses. Whitespace is optional.
  *
  * `out` must point to `out_size` bytes; 2 * strlen(infix) + 1 is always
- * enough. On failure the contents of `out` are unspecified. */
+ * enough. On failure `out` is set to an empty string when it is a usable buffer. */
 InfixStatus infix_to_postfix(const char *infix, char *out, size_t out_size);
 
 /* Short human-readable description of a status code. */

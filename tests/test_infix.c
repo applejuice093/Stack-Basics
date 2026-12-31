@@ -71,6 +71,9 @@ int main(void) {
     assert(infix_to_postfix("12+3", small, 7) == INFIX_OK);     /* "12 3 +" */
     assert(strcmp(small, "12 3 +") == 0);
     assert(infix_to_postfix("12+3", small, 6) == INFIX_OUTPUT_TOO_SMALL);
+    assert(small[0] == 0);              /* no partial result on failure */
+    assert(infix_to_postfix("12 +", small, sizeof small) == INFIX_SYNTAX_ERROR);
+    assert(small[0] == 0);
 
     /* STACK_MAX open parentheses fit on the operator stack; one more does not. */
     char deep[2 * (STACK_MAX + 1) + 2];
