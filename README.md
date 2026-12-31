@@ -46,7 +46,7 @@ make example
 ./build/infix_to_postfix "(3 + 4) * 2"   # -> 3 4 + 2 *
 ./build/postfix_eval "$(./build/infix_to_postfix '(3 + 4) * 2')"   # -> 14
 make test                # unit tests + scripted demo/CLI tests
-make sanitize            # unit tests under AddressSanitizer + UBSan
+make sanitize            # all tests under AddressSanitizer + UBSan
 ```
 
 The demo reads whole lines, so typing something that is not a number (or a
@@ -76,6 +76,15 @@ all left-associative) and parentheses. It exits with `0` (postfix printed),
 `STACK_MAX`) or `2` (usage error). Its output is valid input for
 `postfix_eval`, so the two together form a tiny calculator.
 
+To connect the two calculators through a pipe, pass `-` to read the
+expression from standard input:
+
+```bash
+./build/infix_to_postfix "(3 + 4) * 2" | ./build/postfix_eval -
+```
+
+Each program accepts `--help` (or `-h`) to print its usage.
+
 With CMake (also works with Visual Studio / MSVC):
 
 ```bash
@@ -93,6 +102,9 @@ gcc -std=c99 -Wall src/stack.c src/main.c -o stack_demo
 ## Using the stack in your own code
 
 ```c
+#include <stdio.h>
+#include <stddef.h>
+
 #include "stack.h"
 
 Stack s;
@@ -127,6 +139,16 @@ Every `Stack` holds at most `STACK_MAX` ints (default 100), set in
 ```bash
 make clean && make test CFLAGS="-std=c99 -Wall -O2 -DSTACK_MAX=1000"
 ```
+
+Or, with CMake:
+
+```bash
+cmake -S . -B build-cmake -DSTACK_CAPACITY=1000
+cmake --build build-cmake
+```
+
+Stack instances are commonly stored as local variables, so avoid extremely
+large capacities that could exhaust the program's call stack.
 
 ## License
 
