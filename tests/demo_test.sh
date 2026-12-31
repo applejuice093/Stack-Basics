@@ -24,6 +24,12 @@ check "underflow is reported" '2\n7\n' "Stack underflow"
 check "bad menu choice re-prompts" 'abc\n4\n7\n' "Please enter a number from 1 to 7"
 check "out-of-range choice" '9\n7\n' "Invalid choice"
 check "huge value is rejected" '1\n99999999999\n3\n4\n7\n' "Stack (top -> bottom): 3"
+# Whitespace before and after a number should be treated the same way.
+ws_out=$(awk 'BEGIN { printf "1\n42\f\n3\n7\n" }' | "$BIN" 2>&1)
+if ! printf '%s' "$ws_out" | grep -qF "Top: 42"; then
+    echo "FAIL: trailing form feed should be accepted as whitespace"
+    fail=1
+fi
 check "negative value accepted" '1\n-42\n3\n7\n' "Top: -42"
 # Ask the demo for its capacity so the tests also pass when the program
 # was built with a custom -DSTACK_MAX.

@@ -1,4 +1,5 @@
 /* main.c - Interactive menu to try out the stack. */
+#include <ctype.h>
 #include <errno.h>
 #include <limits.h>
 #include <stdio.h>
@@ -29,7 +30,8 @@ static ReadResult read_int(int *out) {
     errno = 0;
     long v = strtol(line, &end, 10);
     if (end == line) return READ_INVALID;              /* no digits */
-    while (*end == ' ' || *end == '\t' || *end == '\r' || *end == '\n') ++end;
+    /* strtol accepts all leading whitespace; accept the same set afterwards. */
+    while (isspace((unsigned char)*end)) ++end;
     if (*end != '\0') return READ_INVALID;             /* trailing junk */
     if (errno == ERANGE || v < INT_MIN || v > INT_MAX) return READ_INVALID;
     *out = (int)v;
