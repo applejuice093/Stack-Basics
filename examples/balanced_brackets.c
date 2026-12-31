@@ -40,6 +40,11 @@ int is_balanced(const char *text) {
 #ifndef NO_MAIN
 #include "cli_input.h"
 int main(int argc, char **argv) {
+    if (argc == 2 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0)) {
+        puts("Checks whether (), [] and {} are properly nested.");
+        puts("Pass the expression as one quoted argument, or use - to read stdin.");
+        return 0;
+    }
     if (argc != 2) {
         fprintf(stderr, "usage: %s \"expression\"\n", argv[0]);
         return 2;

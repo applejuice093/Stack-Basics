@@ -33,5 +33,14 @@ if [ "$piped" != "2" ]; then
     fail=1
 fi
 
+for bin in "$1" "$2" "$3"; do
+    if help=$("$bin" --help </dev/null 2>&1) && printf '%s' "$help" | grep -qF "read stdin"; then
+        :
+    else
+        echo "FAIL: $bin --help"
+        fail=1
+    fi
+done
+
 [ "$fail" -eq 0 ] && echo "Stdin CLI tests passed"
 exit "$fail"

@@ -110,6 +110,11 @@ const char *postfix_status_str(PostfixStatus status) {
 #ifndef NO_MAIN
 #include "cli_input.h"
 int main(int argc, char **argv) {
+    if (argc == 2 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0)) {
+        puts("Evaluates a whitespace-separated postfix expression of integers.");
+        puts("Pass the expression as one quoted argument, or use - to read stdin.");
+        return 0;
+    }
     if (argc != 2) {
         fprintf(stderr, "usage: %s \"postfix expression\"   e.g. \"3 4 + 2 *\"\n",
                 argv[0]);
