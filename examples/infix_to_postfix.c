@@ -158,6 +158,10 @@ int main(int argc, char **argv) {
     }
     printf("%s\n", out);
     free(out);
+    if (fflush(stdout) == EOF || ferror(stdout)) {
+        fprintf(stderr, "error: could not write output\n");
+        return 1;
+    }
     return 0;
 }
 #endif

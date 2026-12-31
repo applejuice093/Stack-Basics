@@ -131,6 +131,10 @@ int main(int argc, char **argv) {
         return 1;
     }
     printf("%d\n", result);
+    if (fflush(stdout) == EOF || ferror(stdout)) {
+        fprintf(stderr, "error: could not write output\n");
+        return 1;
+    }
     return 0;
 }
 #endif

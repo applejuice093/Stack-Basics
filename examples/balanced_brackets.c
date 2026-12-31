@@ -60,6 +60,10 @@ int main(int argc, char **argv) {
         return 3;
     }
     printf("%s\n", result == BRACKETS_BALANCED ? "balanced" : "not balanced");
+    if (fflush(stdout) == EOF || ferror(stdout)) {
+        fprintf(stderr, "error: could not write output\n");
+        return 1;
+    }
     return result == BRACKETS_BALANCED ? 0 : 1;
 }
 #endif
