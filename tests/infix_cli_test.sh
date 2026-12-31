@@ -42,6 +42,10 @@ if [ -x "$EVAL" ]; then
         echo "FAIL: pipeline into postfix_eval (got '$result', expected 14)"
         fail=1
     fi
+elif [ "$#" -ge 2 ]; then
+    # An explicitly requested evaluator must exist; do not silently skip.
+    echo "FAIL: evaluator '$EVAL' is not executable"
+    fail=1
 fi
 
 [ "$fail" -eq 0 ] && echo "Infix CLI tests passed"
