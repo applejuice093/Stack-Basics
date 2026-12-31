@@ -16,8 +16,21 @@ else()
   add_compile_options(-Wall -Wextra -pedantic)
 endif()
 
+# Leave empty to use the default defined in src/stack.h.
+set(STACK_CAPACITY "" CACHE STRING "Maximum number of values each stack can hold")
+if(NOT "${STACK_CAPACITY}" STREQUAL "")
+  if(NOT STACK_CAPACITY MATCHES "^[1-9][0-9]*$")
+    message(FATAL_ERROR "STACK_CAPACITY must be a positive integer, got '${STACK_CAPACITY}'")
+  endif()
+endif()
+
 add_library(stack STATIC src/stack.c)
 target_include_directories(stack PUBLIC src)
+# PUBLIC propagates the capacity to every target because it changes the
+# layout of the Stack structure.
+if(NOT "${STACK_CAPACITY}" STREQUAL "")
+  target_compile_definitions(stack PUBLIC STACK_MAX=${STACK_CAPACITY})
+endif()
 
 add_executable(stack_demo src/main.c)
 target_link_libraries(stack_demo PRIVATE stack)
