@@ -20,10 +20,14 @@ static ReadResult read_int(int *out) {
     if (!fgets(line, sizeof line, stdin)) return READ_EOF;
 
     if (!strchr(line, '\n') && !feof(stdin)) {
-        /* Line too long for the buffer: discard the rest of it. */
-        int c;
-        while ((c = getchar()) != '\n' && c != EOF) {}
-        return READ_INVALID;
+        int c = getchar();
+        if (ferror(stdin)) return READ_INVALID;
+        if (c != EOF && c != '\n') {
+            /* Line too long for the buffer: discard the rest of it. */
+            while ((c = getchar()) != '\n' && c != EOF) {}
+            return READ_INVALID;
+        }
+        /* Otherwise the line exactly filled the buffer and then ended. */
     }
 
     char *end;

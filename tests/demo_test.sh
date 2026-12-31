@@ -30,6 +30,17 @@ if ! printf '%s' "$ws_out" | grep -qF "Top: 42"; then
     echo "FAIL: trailing form feed should be accepted as whitespace"
     fail=1
 fi
+# A final input line can fill the 63-byte buffer without ending in a newline.
+last_out=$({ printf '1\n42'; awk 'BEGIN { for (i = 0; i < 61; i++) printf " " }'; } | "$BIN" 2>&1)
+if printf '%s' "$last_out" | grep -qF "Please enter a whole number"; then
+    echo "FAIL: 63-byte final line without a newline was rejected"
+    fail=1
+fi
+long_out=$({ printf '1\n42'; awk 'BEGIN { for (i = 0; i < 62; i++) printf " " }'; printf '\n9\n4\n7\n'; } | "$BIN" 2>&1)
+if ! printf '%s' "$long_out" | grep -qF "Stack (top -> bottom): 9"; then
+    echo "FAIL: overlong line should be rejected and the next line retried"
+    fail=1
+fi
 check "negative value accepted" '1\n-42\n3\n7\n' "Top: -42"
 # Ask the demo for its capacity so the tests also pass when the program
 # was built with a custom -DSTACK_MAX.
