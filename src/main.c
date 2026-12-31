@@ -46,7 +46,18 @@ static void print_stack(const Stack *s) {
     printf("\n");
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+    if (argc > 1) {
+        const char *name = argv[0] ? argv[0] : "stack_demo";
+        if (argc == 2 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0)) {
+            printf("usage: %s\n"
+                   "Interactive stack demo (capacity %d). Enter menu numbers 1-7.\n",
+                   name, STACK_MAX);
+            return 0;
+        }
+        fprintf(stderr, "usage: %s [--help]\n", name);
+        return 2;
+    }
     Stack s;
     stack_init(&s);
     int choice, value;

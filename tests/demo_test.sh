@@ -40,5 +40,16 @@ check "clear empties the stack" '1\n5\n6\n4\n7\n' "Stack is empty"
 check "EOF exits cleanly" '1\n7\n' "Choice:"
 check "EOF at value prompt" '1\n' "Value:"
 
+if ! "$BIN" --help </dev/null >/dev/null 2>&1; then
+    echo "FAIL: --help should exit successfully"
+    fail=1
+fi
+"$BIN" --unknown </dev/null >/dev/null 2>&1
+status=$?
+if [ "$status" -ne 2 ]; then
+    echo "FAIL: unknown argument (exit $status, expected 2)"
+    fail=1
+fi
+
 [ "$fail" -eq 0 ] && echo "Demo tests passed"
 exit "$fail"
