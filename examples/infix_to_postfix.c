@@ -121,19 +121,25 @@ const char *infix_status_str(InfixStatus status) {
 }
 
 #ifndef NO_MAIN
+#include "cli_input.h"
 int main(int argc, char **argv) {
     if (argc != 2) {
         fprintf(stderr, "usage: %s \"infix expression\"   e.g. \"(3 + 4) * 2\"\n",
                 argv[0]);
         return 2;
     }
-    size_t size = 2 * strlen(argv[1]) + 1;  /* always enough, see the header */
+    char *owned;
+    char *input = cli_expression(argv[1], &owned);
+    if (!input) return 1;
+    size_t size = 2 * strlen(input) + 1;  /* always enough, see the header */
     char *out = malloc(size);
     if (!out) {
+        free(owned);
         fprintf(stderr, "error: out of memory\n");
         return 1;
     }
-    InfixStatus st = infix_to_postfix(argv[1], out, size);
+    InfixStatus st = infix_to_postfix(input, out, size);
+    free(owned);
     if (st != INFIX_OK) {
         fprintf(stderr, "error: %s\n", infix_status_str(st));
         free(out);

@@ -75,4 +75,9 @@ if(SH_PROGRAM)
            COMMAND ${SH_PROGRAM} tests/infix_cli_test.sh
                    $<TARGET_FILE:infix_to_postfix> $<TARGET_FILE:postfix_eval>
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  add_test(NAME stdin_cli
+           COMMAND ${SH_PROGRAM} tests/stdin_cli_test.sh
+                   $<TARGET_FILE:balanced_brackets> $<TARGET_FILE:postfix_eval>
+                   $<TARGET_FILE:infix_to_postfix>
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endif()

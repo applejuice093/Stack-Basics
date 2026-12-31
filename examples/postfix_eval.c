@@ -108,6 +108,7 @@ const char *postfix_status_str(PostfixStatus status) {
 }
 
 #ifndef NO_MAIN
+#include "cli_input.h"
 int main(int argc, char **argv) {
     if (argc != 2) {
         fprintf(stderr, "usage: %s \"postfix expression\"   e.g. \"3 4 + 2 *\"\n",
@@ -115,7 +116,11 @@ int main(int argc, char **argv) {
         return 2;
     }
     int result;
-    PostfixStatus st = postfix_eval(argv[1], &result);
+    char *owned;
+    char *input = cli_expression(argv[1], &owned);
+    if (!input) return 1;
+    PostfixStatus st = postfix_eval(input, &result);
+    free(owned);
     if (st != POSTFIX_OK) {
         fprintf(stderr, "error: %s\n", postfix_status_str(st));
         return 1;

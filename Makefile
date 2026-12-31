@@ -12,13 +12,13 @@ $(BUILD)/test_stack: src/stack.c tests/test_stack.c src/stack.h | $(BUILD)
 
 example: $(BUILD)/balanced_brackets $(BUILD)/postfix_eval $(BUILD)/infix_to_postfix
 
-$(BUILD)/balanced_brackets: src/stack.c examples/balanced_brackets.c src/stack.h examples/balanced_brackets.h | $(BUILD)
+$(BUILD)/balanced_brackets: src/stack.c examples/balanced_brackets.c src/stack.h examples/balanced_brackets.h examples/cli_input.h | $(BUILD)
 	$(CC) $(CFLAGS) src/stack.c examples/balanced_brackets.c -o $@
 
-$(BUILD)/postfix_eval: src/stack.c examples/postfix_eval.c src/stack.h examples/postfix_eval.h | $(BUILD)
+$(BUILD)/postfix_eval: src/stack.c examples/postfix_eval.c src/stack.h examples/postfix_eval.h examples/cli_input.h | $(BUILD)
 	$(CC) $(CFLAGS) src/stack.c examples/postfix_eval.c -o $@
 
-$(BUILD)/infix_to_postfix: src/stack.c examples/infix_to_postfix.c src/stack.h examples/infix_to_postfix.h | $(BUILD)
+$(BUILD)/infix_to_postfix: src/stack.c examples/infix_to_postfix.c src/stack.h examples/infix_to_postfix.h examples/cli_input.h | $(BUILD)
 	$(CC) $(CFLAGS) src/stack.c examples/infix_to_postfix.c -o $@
 
 $(BUILD)/test_brackets: src/stack.c examples/balanced_brackets.c tests/test_brackets.c src/stack.h examples/balanced_brackets.h | $(BUILD)
@@ -41,6 +41,7 @@ test: $(BUILD)/test_stack $(BUILD)/test_brackets $(BUILD)/test_postfix $(BUILD)/
 	sh tests/brackets_cli_test.sh ./$(BUILD)/balanced_brackets
 	sh tests/postfix_cli_test.sh ./$(BUILD)/postfix_eval
 	sh tests/infix_cli_test.sh ./$(BUILD)/infix_to_postfix ./$(BUILD)/postfix_eval
+	sh tests/stdin_cli_test.sh ./$(BUILD)/balanced_brackets ./$(BUILD)/postfix_eval ./$(BUILD)/infix_to_postfix
 
 # Run the unit tests under AddressSanitizer and UBSan (GCC or Clang) to
 # catch out-of-bounds array access and other undefined behaviour.

@@ -38,12 +38,17 @@ int is_balanced(const char *text) {
 }
 
 #ifndef NO_MAIN
+#include "cli_input.h"
 int main(int argc, char **argv) {
     if (argc != 2) {
         fprintf(stderr, "usage: %s \"expression\"\n", argv[0]);
         return 2;
     }
-    int result = is_balanced(argv[1]);
+    char *owned;
+    char *input = cli_expression(argv[1], &owned);
+    if (!input) return 1;
+    int result = is_balanced(input);
+    free(owned);
     if (result == BRACKETS_ERROR) {
         fprintf(stderr, "error: brackets nested deeper than %d levels\n",
                 STACK_MAX);
