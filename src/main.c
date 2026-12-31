@@ -1,4 +1,5 @@
 /* main.c - Interactive menu to try out the stack. */
+#include <ctype.h>
 #include <errno.h>
 #include <limits.h>
 #include <stdio.h>
@@ -19,17 +20,22 @@ static ReadResult read_int(int *out) {
     if (!fgets(line, sizeof line, stdin)) return READ_EOF;
 
     if (!strchr(line, '\n') && !feof(stdin)) {
-        /* Line too long for the buffer: discard the rest of it. */
-        int c;
-        while ((c = getchar()) != '\n' && c != EOF) {}
-        return READ_INVALID;
+        int c = getchar();
+        if (ferror(stdin)) return READ_INVALID;
+        if (c != EOF && c != '\n') {
+            /* Line too long for the buffer: discard the rest of it. */
+            while ((c = getchar()) != '\n' && c != EOF) {}
+            return READ_INVALID;
+        }
+        /* Otherwise the line exactly filled the buffer and then ended. */
     }
 
     char *end;
     errno = 0;
     long v = strtol(line, &end, 10);
     if (end == line) return READ_INVALID;              /* no digits */
-    while (*end == ' ' || *end == '\t' || *end == '\r' || *end == '\n') ++end;
+    /* strtol accepts all leading whitespace; accept the same set afterwards. */
+    while (isspace((unsigned char)*end)) ++end;
     if (*end != '\0') return READ_INVALID;             /* trailing junk */
     if (errno == ERANGE || v < INT_MIN || v > INT_MAX) return READ_INVALID;
     *out = (int)v;
@@ -46,7 +52,18 @@ static void print_stack(const Stack *s) {
     printf("\n");
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+    if (argc > 1) {
+        const char *name = argv[0] ? argv[0] : "stack_demo";
+        if (argc == 2 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0)) {
+            printf("usage: %s\n"
+                   "Interactive stack demo (capacity %d). Enter menu numbers 1-7.\n",
+                   name, STACK_MAX);
+            return 0;
+        }
+        fprintf(stderr, "usage: %s [--help]\n", name);
+        return 2;
+    }
     Stack s;
     stack_init(&s);
     int choice, value;

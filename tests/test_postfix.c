@@ -17,6 +17,7 @@ static void expect(const char *expr, PostfixStatus want, int want_value) {
     }
     assert(st == want);
     if (want == POSTFIX_OK) assert(got == want_value);
+    else assert(got == 12345);  /* failures must leave the output unchanged */
 }
 
 int main(void) {

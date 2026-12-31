@@ -48,7 +48,7 @@ static InfixStatus emit_op(char *out, size_t out_size, size_t *len, int op) {
     return emit(out, out_size, len, &c, 1);
 }
 
-InfixStatus infix_to_postfix(const char *infix, char *out, size_t out_size) {
+static InfixStatus convert(const char *infix, char *out, size_t out_size) {
     if (!infix || !out || out_size == 0) return INFIX_SYNTAX_ERROR;
 
     Stack ops;
@@ -110,6 +110,12 @@ InfixStatus infix_to_postfix(const char *infix, char *out, size_t out_size) {
     return INFIX_OK;
 }
 
+InfixStatus infix_to_postfix(const char *infix, char *out, size_t out_size) {
+    InfixStatus st = convert(infix, out, out_size);
+    if (st != INFIX_OK && out && out_size > 0) out[0] = 0;
+    return st;
+}
+
 const char *infix_status_str(InfixStatus status) {
     switch (status) {
     case INFIX_OK:               return "ok";
@@ -121,19 +127,30 @@ const char *infix_status_str(InfixStatus status) {
 }
 
 #ifndef NO_MAIN
+#include "cli_input.h"
 int main(int argc, char **argv) {
+    if (argc == 2 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0)) {
+        puts("Converts an infix arithmetic expression to postfix notation.");
+        puts("Pass the expression as one quoted argument, or use - to read stdin.");
+        return 0;
+    }
     if (argc != 2) {
         fprintf(stderr, "usage: %s \"infix expression\"   e.g. \"(3 + 4) * 2\"\n",
                 argv[0]);
         return 2;
     }
-    size_t size = 2 * strlen(argv[1]) + 1;  /* always enough, see the header */
+    char *owned;
+    char *input = cli_expression(argv[1], &owned);
+    if (!input) return 1;
+    size_t size = 2 * strlen(input) + 1;  /* always enough, see the header */
     char *out = malloc(size);
     if (!out) {
+        free(owned);
         fprintf(stderr, "error: out of memory\n");
         return 1;
     }
-    InfixStatus st = infix_to_postfix(argv[1], out, size);
+    InfixStatus st = infix_to_postfix(input, out, size);
+    free(owned);
     if (st != INFIX_OK) {
         fprintf(stderr, "error: %s\n", infix_status_str(st));
         free(out);
@@ -141,6 +158,10 @@ int main(int argc, char **argv) {
     }
     printf("%s\n", out);
     free(out);
+    if (fflush(stdout) == EOF || ferror(stdout)) {
+        fprintf(stderr, "error: could not write output\n");
+        return 1;
+    }
     return 0;
 }
 #endif

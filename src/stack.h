@@ -6,6 +6,7 @@
 #ifndef STACK_H
 #define STACK_H
 
+#include <limits.h>
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -17,6 +18,11 @@
 
 #if STACK_MAX < 1
 #error "STACK_MAX must be at least 1"
+#endif
+
+/* Stack.top is an int, so the capacity must be representable as one. */
+#if STACK_MAX > INT_MAX
+#error "STACK_MAX must not exceed INT_MAX"
 #endif
 
 typedef struct {
